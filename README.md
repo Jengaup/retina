@@ -4,6 +4,8 @@ Plataforma móvil y web para coordinar cernimientos de retinopatía diabética a
 
 > **Aviso.** Esto es un MVP. No lo use con pacientes reales hasta completar la validación clínica, regulatoria, contractual y de seguridad. La herramienta sirve para cernimiento, coordinación y seguimiento. **No emite diagnósticos.** El sistema está *preparado para implementar controles de privacidad y seguridad*, sujeto a configuración, contratos BAA, evaluación legal y validación técnica. Estar preparado no lo hace cumplir con HIPAA.
 
+**¿Solo quieres verla en la web, sin instalar nada?** Sigue la guía [docs/PUBLICAR_EN_LA_WEB.md](docs/PUBLICAR_EN_LA_WEB.md) (Supabase y Vercel, desde el navegador).
+
 ## Contenido
 
 - [Requisitos](#requisitos)
