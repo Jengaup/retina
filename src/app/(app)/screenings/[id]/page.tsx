@@ -213,7 +213,7 @@ export default async function ScreeningPage({ params }: { params: Promise<{ id: 
                 <CardTitle>Enviar a análisis</CardTitle>
                 <CardDescription>
                   Se enviarán solo las imágenes y un identificador interno. No se envían nombre ni expediente.
-                  {isMock ? " Proveedor activo: SIMULADO (no clínico)." : ""}
+                  {isMock ? " Proveedor activo: SIMULADO (no clínico). No analiza las imágenes: el resultado lo determina el escenario que escoja." : ""}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -266,7 +266,10 @@ export default async function ScreeningPage({ params }: { params: Promise<{ id: 
                 {ai.is_simulated ? (
                   <Alert tone="warning">
                     <AlertTitle>Resultado SIMULADO</AlertTitle>
-                    <AlertDescription>Generado por el proveedor de demostración. No tiene validez clínica.</AlertDescription>
+                    <AlertDescription>
+                      Generado por el proveedor de demostración, que <strong>no analiza el contenido de las imágenes</strong>. El resultado
+                      depende del escenario escogido al enviar el estudio. No tiene validez clínica.
+                    </AlertDescription>
                   </Alert>
                 ) : null}
                 <Alert tone={resultTone(ai.overall_result) === "danger" ? "attention" : resultTone(ai.overall_result)}>

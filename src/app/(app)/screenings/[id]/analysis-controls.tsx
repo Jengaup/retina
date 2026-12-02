@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { useOnline } from "@/components/connectivity";
 
 const SCENARIOS = [
-  ["auto", "Automático (determinista por estudio)"],
+  ["auto", "Automático: según el número del estudio, no según la imagen"],
   ["no_referable", "No referible"],
   ["referable", "Referible"],
   ["vision_threatening", "Amenaza la visión (sospecha)"],
