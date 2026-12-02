@@ -2357,6 +2357,20 @@ $$;
 grant execute on function public.dashboard_metrics(uuid) to authenticated;
 grant execute on function public.screening_report(uuid, text, date, date, uuid, text, uuid, uuid, public.screening_status, public.ai_result) to authenticated;
 
+-- >>> supabase/migrations/20261202000006_service_role_grants.sql
+-- =============================================================================
+-- Permisos explícitos para service_role (solo servidor).
+-- Los proyectos nuevos de Supabase en la nube no otorgan permisos de tabla por defecto,
+-- a diferencia del entorno local. Sin esto, el servidor no puede leer las imágenes
+-- para el análisis ni procesar notificaciones. service_role nunca se expone al navegador.
+-- La inmutabilidad (resultado de IA, auditoría, revisiones) la siguen garantizando los triggers.
+-- =============================================================================
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to service_role;
+alter default privileges in schema public grant usage, select on sequences to service_role;
+
 -- >>> supabase/seed.sql
 -- =============================================================================
 -- RetinaRural PR · DATOS DE DEMOSTRACIÓN
