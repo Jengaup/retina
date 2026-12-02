@@ -15,7 +15,8 @@ export function formatDate(value: string | Date | null | undefined): string {
 
 export function formatDateTime(value: string | Date | null | undefined): string {
   if (!value) return "—";
-  return new Date(value).toLocaleString("es-PR", { dateStyle: "medium", timeStyle: "short", timeZone: TZ });
+  // Mes abreviado: evita la ambigüedad día/mes de los formatos numéricos.
+  return new Date(value).toLocaleString("es-PR", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: TZ });
 }
 
 export function ageFrom(dob: string): number {
