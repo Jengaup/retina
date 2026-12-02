@@ -1,0 +1,17 @@
+{
+  "name": "RetinaRural PR (MVP)",
+  "short_name": "RetinaRural",
+  "description": "Coordinación de cernimientos de retinopatía diabética. MVP de demostración.",
+  "lang": "es-PR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f8fa",
+  "theme_color": "#0b5c8c",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
