@@ -23,14 +23,11 @@ export const serviceDb = () =>
 
 export async function login(page: Page, email: string) {
   await page.goto("/login");
+  await page.waitForLoadState("networkidle");
   await page.locator("#email").fill(email);
   await page.locator("#password").fill(PASSWORD);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await page.waitForURL((u) => !u.pathname.startsWith("/login"));
-}
-
-export async function logout(page: Page) {
-  await page.context().clearCookies();
 }
 
 export async function uploadEye(page: Page, eye: "right" | "left", file: string) {

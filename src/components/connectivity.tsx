@@ -9,6 +9,11 @@ const Ctx = createContext<ConnState>("online");
 export function ConnectivityProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<ConnState>("online");
 
+  // Señal de que la interfaz ya es interactiva (útil para pruebas automatizadas y lectores de pantalla).
+  useEffect(() => {
+    document.documentElement.dataset.hydrated = "true";
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     const check = async () => {

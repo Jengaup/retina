@@ -1,14 +1,17 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectNoUploadError, login, logout, seedId, serviceDb, U, uploadEye } from "./helpers";
+import { expectNoUploadError, login, seedId, serviceDb, U, uploadEye } from "./helpers";
 
 const rand = () => Math.random().toString(36).slice(2, 7);
 
 /** Coordinadora: crea paciente → inicia estudio → confirma identidad → consentimiento. Devuelve la URL del estudio. */
 async function patientToImages(page: Page, firstName = `Ensayo${rand()}`) {
+  // Fecha y apellido aleatorios: evita coincidir con pacientes de corridas anteriores.
+  const dob = `19${40 + Math.floor(Math.random() * 40)}-${String(1 + Math.floor(Math.random() * 12)).padStart(2, "0")}-${String(1 + Math.floor(Math.random() * 28)).padStart(2, "0")}`;
   await page.goto("/patients/new");
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
   await page.locator("#first_name").fill(firstName);
-  await page.locator("#last_name").fill("Prueba E2E Demo");
-  await page.locator("#date_of_birth").fill("1961-07-15");
+  await page.locator("#last_name").fill(`Prueba${rand()} Demo`);
+  await page.locator("#date_of_birth").fill(dob);
   await page.locator("#date_of_birth").press("Tab");
   await page.locator("#phone").fill(`787-555-${String(Math.floor(1000 + Math.random() * 8999))}`);
   await page.locator("#municipality").selectOption("Jayuya");
@@ -24,6 +27,7 @@ async function patientToImages(page: Page, firstName = `Ensayo${rand()}`) {
   await page.getByRole("button", { name: /Confirmar identidad/ }).click();
   await page.getByRole("link", { name: /Registrar consentimiento/ }).click();
   await page.waitForURL(/\/consent/);
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
   await page.locator('input[name="accepts_reminders"]').check();
   await page.locator('input[name="understood"]').check();
   await page.getByRole("button", { name: "Registrar consentimiento" }).click();
@@ -96,6 +100,7 @@ test.describe("duplicados", () => {
     const { data: p } = await serviceDb().from("patients").select("first_name,last_name,date_of_birth").eq("id", seedId("patient-3")).single();
     await login(page, U.coord);
     await page.goto("/patients/new");
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
     await page.locator("#first_name").fill(p!.first_name);
     await page.locator("#last_name").fill(p!.last_name);
     await page.locator("#date_of_birth").fill(p!.date_of_birth);
@@ -134,6 +139,7 @@ test.describe("flujo móvil completo: paciente → referido completado", () => {
     const rev = await revCtx.newPage();
     await login(rev, U.rev);
     await rev.goto(screeningUrl);
+    await rev.locator("html[data-hydrated]").waitFor({ state: "attached" });
     await rev.getByLabel(/Referir \(rutina\)|rutina/i).check();
     await rev.getByRole("button", { name: "Registrar revisión" }).click();
     await expect(rev.getByTestId("clinical-review")).toContainText(/Revisor|Referir/);
@@ -142,9 +148,11 @@ test.describe("flujo móvil completo: paciente → referido completado", () => {
 
     // Coordinadora: asigna proveedor y da seguimiento
     await page.goto(screeningUrl);
+    await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
     await page.locator("#provider_id").selectOption({ index: 1 });
     await page.getByRole("button", { name: /Guardar y abrir referido|Crear referido/ }).click();
     await page.waitForURL(/\/referrals\/[0-9a-f-]{36}$/);
+    await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
     await page.locator("#outcome").selectOption("reached");
     await page.getByRole("button", { name: "Registrar intento" }).click();
     await expect(page.getByTestId("follow-ups")).toContainText("Intentos de contacto (1)");

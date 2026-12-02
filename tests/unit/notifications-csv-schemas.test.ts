@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { assertSafeExternalMessage, EXTERNAL_TEMPLATES, renderTemplate } from "@/lib/notifications/templates";
 import { MockNotificationProvider } from "@/lib/notifications/providers";
 import { csvCell, toCsv } from "@/lib/csv";
-import { patientSchema, consentSchema, closeReferralSchema } from "@/lib/domain/schemas";
+import { patientSchema, consentSchema, closeReferralSchema, referralSchema, eventSchema } from "@/lib/domain/schemas";
 import { t } from "@/lib/i18n/messages";
 
 describe("notificaciones", () => {
@@ -48,6 +48,13 @@ describe("esquemas de validación", () => {
   };
   it("acepta un paciente mínimo", () => {
     expect(patientSchema.safeParse(base).success).toBe(true);
+  });
+  it("acepta identificadores de la base de datos sin versión RFC (semilla)", () => {
+    expect(patientSchema.safeParse({ ...base, primary_location_id: "49ec6b14-bd02-35d8-01f4-1ba65190c2d1" }).success).toBe(true);
+    expect(patientSchema.safeParse({ ...base, primary_location_id: "no-es-uuid" }).success).toBe(false);
+    const seed = "3873adfb-30ab-d508-d7de-a69b7edab108";
+    expect(referralSchema.safeParse({ screening_id: seed, provider_id: seed, priority: "routine", reason: "Motivo demo" }).success).toBe(true);
+    expect(eventSchema.shape.location_id.safeParse(seed).success).toBe(true);
   });
   it("rechaza fechas futuras y teléfonos inválidos", () => {
     expect(patientSchema.safeParse({ ...base, date_of_birth: "2999-01-01" }).success).toBe(false);

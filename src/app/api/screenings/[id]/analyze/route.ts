@@ -9,12 +9,12 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const body = z.object({ idempotencyKey: z.uuid(), scenario: z.enum(MOCK_SCENARIOS).optional() });
+const body = z.object({ idempotencyKey: z.guid(), scenario: z.enum(MOCK_SCENARIOS).optional() });
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const parsed = body.safeParse(await request.json().catch(() => null));
-  if (!parsed.success || !z.uuid().safeParse(id).success) {
+  if (!parsed.success || !z.guid().safeParse(id).success) {
     return NextResponse.json({ error: "Solicitud inválida." }, { status: 400 });
   }
   const supabase = await createClient();

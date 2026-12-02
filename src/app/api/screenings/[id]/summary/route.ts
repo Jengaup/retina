@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!z.uuid().safeParse(id).success) return NextResponse.json({ error: "Estudio inválido" }, { status: 400 });
+  if (!z.guid().safeParse(id).success) return NextResponse.json({ error: "Estudio inválido" }, { status: 400 });
   const ctx = await getSessionContext();
   if (!ctx) return NextResponse.json({ error: "Sesión expirada" }, { status: 401 });
   const supabase = await createClient();

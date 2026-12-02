@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!z.uuid().safeParse(id).success) return NextResponse.json({ error: "Imagen inválida" }, { status: 400 });
+  if (!z.guid().safeParse(id).success) return NextResponse.json({ error: "Imagen inválida" }, { status: 400 });
   const supabase = await createClient();
   const { data: img } = await supabase
     .from("eye_images")

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,6 +15,23 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useOnline } from "@/components/connectivity";
 import { formatDate } from "@/lib/utils";
 import { checkDuplicates, createPatient, updatePatient, type DuplicateCandidate } from "./actions";
+
+const FIELD_LABELS: Record<string, string> = {
+  first_name: "Nombre",
+  last_name: "Apellidos",
+  date_of_birth: "Fecha de nacimiento",
+  medical_record_number: "Número de expediente",
+  sex: "Sexo registrado",
+  phone: "Teléfono",
+  preferred_contact_method: "Método de contacto",
+  municipality: "Municipio",
+  preferred_language: "Idioma",
+  primary_location_id: "Clínica primaria",
+  last_retinal_exam_date: "Último examen de retina",
+  contact_full_name: "Persona autorizada",
+  contact_relationship: "Relación",
+  contact_phone: "Teléfono de contacto",
+};
 
 export function PatientForm({
   mode,
@@ -48,11 +65,15 @@ export function PatientForm({
   const { register, handleSubmit, formState, getValues } = form;
   const err = (k: keyof PatientInput) => formState.errors[k]?.message as string | undefined;
 
+  // Solo se aplica la respuesta de la búsqueda más reciente (las anteriores pueden llegar tarde).
+  const checkSeq = useRef(0);
   const runDuplicateCheck = async () => {
     const v = getValues();
     if (!v.first_name || !v.last_name) return;
+    const seq = ++checkSeq.current;
     setChecking(true);
     const res = await checkDuplicates(v, patientId);
+    if (seq !== checkSeq.current) return;
     setChecking(false);
     if (res.ok) {
       setDuplicates(res.data ?? []);
@@ -65,6 +86,8 @@ export function PatientForm({
     const raw = getValues();
     if (mode === "create") {
       // Siempre se verifica con los datos actuales; el servidor vuelve a verificar si no se confirmó la revisión.
+      checkSeq.current++; // invalida búsquedas en curso
+      setChecking(false);
       const check = await checkDuplicates(raw);
       const found = check.ok ? (check.data ?? []) : [];
       const sameAsReviewed =
@@ -84,6 +107,10 @@ export function PatientForm({
       router.push(`/patients/${patientId}`);
       router.refresh();
     }
+  }, (errors) => {
+    // Resumen visible: algunos campos opcionales no muestran el error junto al control.
+    const fields = Object.entries(errors).map(([k, e]) => `${FIELD_LABELS[k] ?? k}: ${e?.message ?? "valor no válido"}`);
+    setServerError(`Revise los siguientes campos. ${fields.join(" · ")}`);
   });
 
   return (
@@ -100,7 +127,10 @@ export function PatientForm({
             {(p) => <Input {...p} autoComplete="off" {...register("last_name", { onBlur: () => mode === "create" && runDuplicateCheck() })} />}
           </Field>
           <Field id="date_of_birth" label="Fecha de nacimiento" error={err("date_of_birth")} required>
-            {(p) => <Input {...p} type="date" {...register("date_of_birth", { onBlur: () => mode === "create" && runDuplicateCheck() })} />}
+            {(p) => <Input {...p} type="date" {...register("date_of_birth", {
+                  // Con selectores de fecha el campo puede no perder el foco: se busca al completar la fecha.
+                  onChange: (e) => mode === "create" && /^\d{4}-\d{2}-\d{2}$/.test(e.target.value) && runDuplicateCheck(),
+                })} />}
           </Field>
           <Field id="medical_record_number" label="Número de expediente" hint="Opcional. No use el número de Seguro Social." error={err("medical_record_number")}>
             {(p) => <Input {...p} autoComplete="off" {...register("medical_record_number", { onBlur: () => mode === "create" && runDuplicateCheck() })} />}
