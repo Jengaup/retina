@@ -8,8 +8,33 @@ import sharp from "sharp";
 
 const OUT = path.join(process.cwd(), "public", "demo-images");
 
-function fundusSvg(opts: { size: number; mirror: boolean; brightness: number; label: string }) {
-  const { size, mirror, brightness, label } = opts;
+/** Generador pseudoaleatorio con semilla: las lesiones salen siempre en el mismo lugar. */
+function seeded(seed: number) {
+  let s = seed;
+  return () => ((s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296);
+}
+
+/** Lesiones DIBUJADAS (no reales): puntos rojos tipo hemorragia y manchas amarillas tipo exudado. */
+function lesionsSvg(size: number, c: number) {
+  const rnd = seeded(42);
+  const inside = () => {
+    const a = rnd() * Math.PI * 2;
+    const r = Math.sqrt(rnd()) * size * 0.36;
+    return [c + Math.cos(a) * r, c + Math.sin(a) * r];
+  };
+  const dots = Array.from({ length: 28 }, () => {
+    const [x, y] = inside();
+    return `<circle cx="${x}" cy="${y}" r="${size * (0.004 + rnd() * 0.012)}" fill="#5c0a06" opacity="0.9"/>`;
+  });
+  const exudates = Array.from({ length: 14 }, () => {
+    const [x, y] = inside();
+    return `<ellipse cx="${x}" cy="${y}" rx="${size * (0.008 + rnd() * 0.014)}" ry="${size * (0.005 + rnd() * 0.008)}" fill="#f3e27a" opacity="0.9"/>`;
+  });
+  return [...dots, ...exudates].join("");
+}
+
+function fundusSvg(opts: { size: number; mirror: boolean; brightness: number; label: string; lesions?: boolean }) {
+  const { size, mirror, brightness, label, lesions } = opts;
   const c = size / 2;
   const disc = mirror ? c - size * 0.18 : c + size * 0.18;
   const vessels = Array.from({ length: 8 }, (_, i) => {
@@ -34,6 +59,7 @@ function fundusSvg(opts: { size: number; mirror: boolean; brightness: number; la
     ${vessels}
     <circle cx="${disc}" cy="${c}" r="${size * 0.06}" fill="#f6d28b"/>
     <circle cx="${mirror ? c + size * 0.1 : c - size * 0.1}" cy="${c}" r="${size * 0.035}" fill="#7a2a10"/>
+    ${lesions ? lesionsSvg(size, c) : ""}
   </g>
   <text x="${size * 0.04}" y="${size * 0.96}" font-family="sans-serif" font-size="${size * 0.035}" fill="#ffffff">${label}</text>
 </svg>`;
@@ -51,6 +77,11 @@ async function main() {
     .jpeg({ quality: 90 })
     .withExif(exif)
     .toBuffer();
+  const rightLesions = await sharp(
+    Buffer.from(fundusSvg({ size: 1024, mirror: false, brightness: 1, label: "SINTETICA DEMO - OD CON LESIONES DIBUJADAS", lesions: true })),
+  )
+    .jpeg({ quality: 90 })
+    .toBuffer();
   const dark = await sharp(Buffer.from(fundusSvg({ size: 1024, mirror: false, brightness: 0.12, label: "DEMO OSCURA" })))
     .jpeg({ quality: 90 })
     .toBuffer();
@@ -66,6 +97,7 @@ async function main() {
 
   writeFileSync(path.join(OUT, "fondo-od-demo.jpg"), right);
   writeFileSync(path.join(OUT, "fondo-oi-demo.jpg"), left);
+  writeFileSync(path.join(OUT, "fondo-od-lesiones-demo.jpg"), rightLesions);
   writeFileSync(path.join(OUT, "fondo-oi-demo.png"), leftPng);
   writeFileSync(path.join(OUT, "fondo-oscuro-demo.jpg"), dark);
   writeFileSync(path.join(OUT, "invalida-vertical-demo.jpg"), vertical);

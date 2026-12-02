@@ -19,6 +19,11 @@ describe("validación y limpieza de imágenes", () => {
     expect(out.width).toBe(1024);
   });
 
+  it("acepta la imagen de demostración con lesiones dibujadas", async () => {
+    const out = await sanitizeRetinalImage(demo("fondo-od-lesiones-demo.jpg"), "image/jpeg");
+    expect(out.quality.acceptable).toBe(true);
+  });
+
   it("acepta PNG", async () => {
     const out = await sanitizeRetinalImage(demo("fondo-oi-demo.png"), "image/png");
     expect(out.extension).toBe("png");
